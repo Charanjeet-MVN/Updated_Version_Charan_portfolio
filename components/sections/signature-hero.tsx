@@ -168,7 +168,10 @@ export function SignatureHero() {
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 opacity-[0.035] select-none"
       >
-        <CMMonogram className="h-[260px] w-[360px] sm:h-[340px] sm:w-[460px]" />
+        <CMMonogram
+          tone="brand"
+          className="h-[280px] w-[280px] sm:h-[360px] sm:w-[360px]"
+        />
       </div>
 
       <Container size="wide" className="relative z-10">

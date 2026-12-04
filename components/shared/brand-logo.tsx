@@ -23,7 +23,7 @@ export function BrandLogo({
 }: BrandLogoProps) {
   const content = (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <CMMonogram size={size} tone="brand" />
+      <CMMonogram size={size} tone="tile" />
       {showText && (
         <span className="flex flex-col">
           <span className="text-[17px] font-bold tracking-tight text-navy leading-none">

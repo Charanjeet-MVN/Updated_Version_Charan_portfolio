@@ -10,6 +10,10 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_IDENTITY.name}`,
   },
   description: `${SITE_IDENTITY.name} — ${SITE_IDENTITY.positioning}.`,
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+  },
 };
 
 export default function RootLayout({

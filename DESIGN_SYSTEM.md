@@ -15,16 +15,16 @@ This document is the permanent visual and frontend engineering specification for
 
 ## 2. CM Monogram Specifications
 
-The `CM` mark (`components/shared/cm-monogram.tsx` and `public/icons/cm-monogram.svg`) is a custom geometric vector emblem combining an open rounded-stroke `C` and a sharp-angled `M` sharing identical cap height and stroke weight (`4.4` units on a `44 × 32` viewBox).
+The `CM` mark (`components/shared/cm-monogram.tsx`, `app/icon.svg`, and `public/icons/cm-monogram.svg`) combines a geometric `C` and `M` (`3.2` stroke weight on a `40 × 40` square grid) rendered in `#FFFFFF` inside a rounded-square electric-blue (`#2563EB`) emblem (`rx="10"`) with a subtle `1.5px` specular inner rim.
 
 ### Usage Contexts
 | Context | Component / Asset | Treatment |
 | :--- | :--- | :--- |
-| Website Navbar | `BrandLogo` (`size="md"`) | `#2563EB` monogram + `Charanjeet MVN` in `#0F172A` (`17px` bold) |
-| Website Footer | `BrandLogo` (`size="sm"`) | `#2563EB` monogram + `Charanjeet MVN` + positioning subtitle |
-| Mobile Navigation | `BrandLogo` (`size="md"`) | Compact lockup aligned left inside the `72px` header |
-| Browser Favicon | `app/icon.svg` | White `CM` monogram centered on a `#2563EB` rounded-square tile (`rx="7"`) for crisp tab contrast |
-| Social Preview (OG) | `CMMonogram` (`tone="tile"` / `"brand"`) | `#2563EB` mark on `#FFFFFF` / `#F4F7FC` canvas or `#FFFFFF` mark on `#2563EB` badge |
+| Website Navbar | `BrandLogo` (`size="md"`, `tone="tile"`) | Rounded-square `#2563EB` tile with white `CM` + `Charanjeet MVN` in `#0F172A` (`17px` bold) |
+| Website Footer | `BrandLogo` (`size="sm"`, `tone="tile"`) | Rounded-square `#2563EB` tile with white `CM` + `Charanjeet MVN` + positioning subtitle |
+| Loading Screen | `app/loading.tsx` (`size="xl"`, `tone="tile"`) | Centered `64px` rounded-square `#2563EB` tile with soft-blue ambient pulse |
+| Browser Favicon | `app/icon.svg` | Identical `40 × 40` rounded-square `#2563EB` tile with white `CM` monogram |
+| Hero Watermark | `CMMonogram` (`tone="brand"`) | Unboxed `#2563EB` `CM` geometry at `3.5%` opacity behind hero canvas |
 
 ### Clear Space & Sizing
 - Minimum inline height: `16px` (`size="xs"`).
