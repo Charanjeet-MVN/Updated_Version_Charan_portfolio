@@ -1,79 +1,66 @@
 import {
-  CAPABILITIES_HEADER,
+  CAPABILITIES_OPENING,
   ENGINEERING_CAPABILITIES,
 } from "@/data/capabilities";
 import { Container } from "@/components/shared/container";
-import { MotionReveal } from "@/components/shared/motion-reveal";
-import { Badge } from "@/components/ui/badge";
+import { CapabilityReveal } from "./capabilities-diagrams";
+import { CapabilitiesExperience } from "./capabilities-experience";
 
 /**
- * SECTION 03 — Engineering Capabilities ("Engineered at the Core")
- * Architectural 2x3 numbered specification matrix avoiding repetitive dashboard cards.
+ * SECTION 02 — Skills & Engineering Toolkit ("ENGINEERED THROUGH BUILDING.")
+ * Scroll-driven editorial engineering capability showcase with sticky evidence panel
+ * and secondary deep-dive technical archive overlay.
  */
 export function CapabilitiesSection() {
   return (
     <section
       id="skills"
       aria-label="Engineering Capabilities"
-      className="scroll-mt-24 bg-white py-16 sm:py-20 lg:py-24"
+      className="scroll-mt-24 overflow-x-clip bg-white py-16 sm:py-20 lg:py-24"
     >
-      <Container className="space-y-10">
-        <MotionReveal className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-2.5">
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-royal">
-              {CAPABILITIES_HEADER.eyebrow}
-            </span>
-            <h2 className="text-3xl font-bold tracking-[-0.03em] text-navy sm:text-4xl lg:text-[42px] leading-[1.08]">
-              Engineered at <span className="text-royal">the Core.</span>
-            </h2>
-          </div>
-
-          <p className="max-w-xl text-[15px] leading-relaxed text-secondary">
-            {CAPABILITIES_HEADER.subtitle}
-          </p>
-        </MotionReveal>
-
-        <MotionReveal delay={0.05}>
-          <div className="overflow-hidden rounded-2xl border border-border bg-border shadow-(--shadow-card)">
-            <div className="grid grid-cols-1 gap-px md:grid-cols-2">
-              {ENGINEERING_CAPABILITIES.map((cap) => (
-                <article
-                  key={cap.number}
-                  className="group flex flex-col justify-between gap-6 bg-white p-6 transition-colors duration-200 hover:bg-[#FAFBFD] sm:p-8"
-                >
-                  <div className="space-y-3.5">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-mono text-xs font-bold tracking-wider text-royal">
-                        {cap.number}
-                      </span>
-                      <span className="rounded-full border border-border-blue bg-accent-tint px-3 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-royal">
-                        {cap.category}
-                      </span>
-                    </div>
-
-                    <h3 className="text-xl font-bold tracking-[-0.015em] text-navy leading-snug transition-colors group-hover:text-royal">
-                      {cap.title}
-                    </h3>
-
-                    <p className="text-[14.5px] leading-[1.7] text-body">
-                      {cap.description}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5 border-t border-border/70 pt-4">
-                    {cap.tags.map((tag) => (
-                      <Badge key={tag} variant="tech" className="text-xs">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                </article>
-              ))}
+      <Container>
+        {/* ===================================================================
+            OPENING — 02 / ENGINEERING TOOLKIT
+           =================================================================== */}
+        <header className="space-y-5 border-b border-border pb-10 sm:pb-12">
+          <CapabilityReveal className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex items-center gap-2.5">
+              <span aria-hidden="true" className="h-[2px] w-6 bg-royal" />
+              <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-navy">
+                <span className="text-royal">02</span> / ENGINEERING TOOLKIT
+              </span>
             </div>
+
+            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-secondary">
+              {CAPABILITIES_OPENING.metadata}
+            </span>
+          </CapabilityReveal>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
+            <CapabilityReveal delay={0.04} className="space-y-2.5 lg:col-span-7">
+              <h2 className="text-[clamp(1.85rem,4.5vw,3.75rem)] font-bold uppercase tracking-[-0.038em] leading-[1.02] text-navy">
+                {CAPABILITIES_OPENING.headingLead}{" "}
+                <span className="block text-royal sm:inline">
+                  {CAPABILITIES_OPENING.headingAccent}
+                </span>
+              </h2>
+              <p className="text-lg font-semibold tracking-[-0.015em] text-navy/90 sm:text-xl">
+                {CAPABILITIES_OPENING.subtitle}
+              </p>
+            </CapabilityReveal>
+
+            <CapabilityReveal delay={0.08} className="space-y-3.5 lg:col-span-5">
+              <span aria-hidden="true" className="block h-[2px] w-12 bg-royal" />
+              <p className="max-w-[54ch] text-[15px] leading-[1.7] text-body sm:text-[15.5px]">
+                {CAPABILITIES_OPENING.intro}
+              </p>
+            </CapabilityReveal>
           </div>
-        </MotionReveal>
+        </header>
+
+        {/* Scroll-Driven Synchronized Capabilities Experience */}
+        <CapabilitiesExperience capabilities={ENGINEERING_CAPABILITIES} />
       </Container>
     </section>
   );
 }
-

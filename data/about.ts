@@ -242,3 +242,138 @@ export const CURRENT_WORK = {
     "Integrating assessment workflows across FastAPI services, React, and PostgreSQL",
   ] as const,
 } as const;
+
+/* ============================================================================
+ * FIVE-CHAPTER EDITORIAL ABOUT DATA MODEL ("BEYOND THE MODEL. INTO THE MAKING.")
+ * ============================================================================ */
+
+export interface MindsetQuestionItem {
+  number: string;
+  tag: string;
+  question: string;
+  description: string;
+}
+
+export interface TechnicalInterestArea {
+  number: string;
+  title: string;
+  description: string;
+}
+
+export interface EditorialExperienceEntry {
+  number: string;
+  organization: string;
+  context: string;
+  role: string;
+  period?: string;
+  description: string;
+  projectHref?: string;
+}
+
+export const ABOUT_CHAPTER_INTRO = {
+  label: "01 / ABOUT",
+  coordinate: "THE ENGINEERING PROFILE",
+  headlineLineOneLead: "BEYOND THE",
+  headlineLineOneAccent: "MODEL.",
+  headlineLineTwoLead: "INTO THE",
+  headlineLineTwoAccent: "MAKING.",
+  paragraphs: [
+    "I'm Charanjeet MVN, a Computer Science undergraduate specializing in Artificial Intelligence and Machine Learning at SRMIST.",
+    "I enjoy working at the intersection of intelligent models and practical software systems.",
+  ] as const,
+  profileColophon: [
+    { label: "DEGREE", value: "B.Tech CSE (AI & ML)" },
+    { label: "UNIVERSITY", value: "SRMIST, Kattankulathur" },
+    { label: "DIRECTION", value: "Intelligent Models & Software Systems" },
+  ] as const,
+} as const;
+
+export const ABOUT_MINDSET_CHAPTER = {
+  label: "THE ENGINEERING MINDSET",
+  headlineLead: "GOOD QUESTIONS LEAD TO",
+  headlineAccent: "BETTER SYSTEMS.",
+  items: [
+    {
+      number: "01",
+      tag: "UNDERSTAND",
+      question: "Understand",
+      description: "Explore the models, concepts, and logic behind an idea.",
+    },
+    {
+      number: "02",
+      tag: "CONNECT",
+      question: "Connect",
+      description: "Bring APIs, models, backends, and interfaces together.",
+    },
+    {
+      number: "03",
+      tag: "CREATE IMPACT",
+      question: "Create Impact",
+      description: "Build solutions that address practical problems.",
+    },
+  ] satisfies readonly MindsetQuestionItem[],
+} as const;
+
+export const ABOUT_INTERESTS_CHAPTER = {
+  label: "TECHNICAL DIRECTION",
+  headlineLead: "WHERE CURIOSITY MEETS",
+  headlineAccent: "ENGINEERING.",
+  areas: [
+    {
+      number: "01",
+      title: "Applied AI & Machine Learning",
+      description: "Models, experimentation & applied intelligence",
+    },
+    {
+      number: "02",
+      title: "AI Systems & Integration",
+      description: "APIs, orchestration & connected pipelines",
+    },
+    {
+      number: "03",
+      title: "Voice Intelligence",
+      description: "Speech recognition, reasoning & synthesis",
+    },
+    {
+      number: "04",
+      title: "Full-Stack Engineering",
+      description: "User interfaces, services & persistent data",
+    },
+  ] satisfies readonly TechnicalInterestArea[],
+} as const;
+
+export const ABOUT_EXPERIENCE_CHAPTER = {
+  label: "BEYOND THE CODE",
+  headlineLead: "ENGINEERING IS MORE THAN",
+  headlineAccent: "WRITING CODE.",
+  supportingCopy:
+    "Working alongside teams, shaping product workflows, and engaging with organizations outside the editor.",
+  entries: [
+    {
+      number: "01",
+      organization: "MENTISCOPE",
+      context: "NIRMAAN Pre-Incubator, IIT Madras",
+      role: "AI product development contribution",
+      period: "2026 – Present",
+      description: "AI product development contribution.",
+      projectHref: "/projects/mentiscope",
+    },
+    {
+      number: "02",
+      organization: "ACM-W SRM — CORPORATE RELATIONS",
+      context: "ACM-W Student Chapter, SRMIST",
+      role: "Board Member, Corporate Relations",
+      description:
+        "Engaging in corporate outreach, communication, sponsorship coordination, and event partnerships.",
+    },
+  ] satisfies readonly EditorialExperienceEntry[],
+} as const;
+
+export const ABOUT_CLOSING_CHAPTER = {
+  label: "SIGNATURE",
+  lineOne: "CURIOSITY STARTS THE PROCESS.",
+  lineTwo: "ENGINEERING BRINGS THE IDEA TO LIFE.",
+  supportingLine: "Still learning. Still experimenting. Always building.",
+  nextAnchorLabel: "02 / Skills",
+  nextAnchorHref: "#skills",
+} as const;

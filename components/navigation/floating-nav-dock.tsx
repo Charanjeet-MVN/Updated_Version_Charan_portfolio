@@ -10,11 +10,19 @@ export interface FloatingNavDockProps {
   activePath?: string;
 }
 
-const SECTION_IDS = DOCK_NAV_ITEMS.map((item) => item.sectionId);
+const TRACKED_SECTION_IDS = [
+  "home",
+  "about",
+  "skills",
+  "projects",
+  "experience",
+  "recognition",
+  "contact",
+] as const;
 
 /**
  * Floating bottom navigation dock with horizontal scroll safety,
- * active section highlighting, and solid Royal Blue Resume PDF download button.
+ * deterministic active section highlighting, and solid Royal Blue Resume PDF button.
  */
 export function FloatingNavDock({ activePath = "/" }: FloatingNavDockProps) {
   const [activeSection, setActiveSection] = React.useState<string>("home");
@@ -22,48 +30,74 @@ export function FloatingNavDock({ activePath = "/" }: FloatingNavDockProps) {
   React.useEffect(() => {
     if (activePath !== "/") return;
 
-    const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(
-      (el): el is HTMLElement => el !== null
-    );
+    let rafId = 0;
 
-    if (elements.length === 0) return;
+    const updateActiveSection = () => {
+      rafId = 0;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible.length > 0 && visible[0]?.target.id) {
-          setActiveSection(visible[0].target.id);
-        } else if (window.scrollY < 260) {
-          setActiveSection("home");
-        }
-      },
-      {
-        rootMargin: "-22% 0px -58% 0px",
-        threshold: [0.05, 0.2, 0.45],
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 80;
+      if (atBottom && document.getElementById("contact")) {
+        setActiveSection((prev) => (prev === "contact" ? prev : "contact"));
+        return;
       }
-    );
 
-    for (const el of elements) {
-      observer.observe(el);
-    }
+      const anchorY = Math.min(200, Math.max(120, Math.round(window.innerHeight * 0.25)));
+      let current = "home";
 
-    return () => observer.disconnect();
+      for (const id of TRACKED_SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= anchorY) {
+          current = id;
+        }
+      }
+
+      const next = window.scrollY < 100 ? "home" : current;
+      setActiveSection((prev) => (prev === next ? prev : next));
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateActiveSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    window.addEventListener("hashchange", scheduleUpdate);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("hashchange", scheduleUpdate);
+    };
   }, [activePath]);
 
+  const isDockItemActive = (sectionId: string, href: string): boolean => {
+    if (activePath === "/") {
+      return sectionId === activeSection;
+    }
+    if (sectionId === "about" && activePath.startsWith("/about")) {
+      return true;
+    }
+    if (sectionId === "projects" && activePath.startsWith("/projects")) {
+      return true;
+    }
+    return activePath === href;
+  };
+
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-3.5 z-40 flex justify-center px-3">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-3">
       <nav
         aria-label="Floating quick navigation"
-        className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border/90 bg-white/95 p-1.5 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.22)] backdrop-blur-md"
+        className="pointer-events-auto flex max-w-[calc(100vw-1.5rem)] items-center gap-1 overflow-x-auto rounded-full border border-border/90 bg-white/95 p-1.5 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.22)] backdrop-blur-md"
       >
         {DOCK_NAV_ITEMS.map((item) => {
-          const isActive =
-            activePath === "/"
-              ? item.sectionId === activeSection
-              : activePath === item.href;
+          const isActive = isDockItemActive(item.sectionId, item.href);
 
           return (
             <Link

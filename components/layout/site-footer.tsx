@@ -15,7 +15,7 @@ export function SiteFooter({ dockSpacer = true }: SiteFooterProps) {
     <footer
       className={cn(
         "relative overflow-hidden border-t border-border bg-[#FAFBFD] pt-10 pb-8",
-        dockSpacer && "pb-24 sm:pb-24"
+        dockSpacer && "pb-[calc(6.25rem+env(safe-area-inset-bottom))]"
       )}
     >
       <Container className="relative z-10 space-y-8">

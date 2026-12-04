@@ -13,13 +13,21 @@ export interface SiteHeaderProps {
   activePath?: string;
 }
 
-const SECTION_IDS = PRIMARY_NAV_ITEMS.map((item) => item.sectionId);
+const TRACKED_SECTION_IDS = [
+  "home",
+  "about",
+  "skills",
+  "projects",
+  "experience",
+  "recognition",
+  "contact",
+] as const;
 
 /**
  * Sticky top navigation bar:
  * - Desktop (md+): CM monogram + Charanjeet MVN, smooth anchor links
  *   (About | Skills | Projects | Experience | Certifications & Recognition), Resume CTA.
- * - Mobile (<md): Minimal CM lockup + Resume pill (paired with mobile FloatingNavDock).
+ * - Mobile (<md): Minimal CM lockup + Resume pill (paired with FloatingNavDock).
  */
 export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
   const [activeSection, setActiveSection] = React.useState<string>("");
@@ -27,35 +35,42 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
   React.useEffect(() => {
     if (activePath !== "/") return;
 
-    const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(
-      (el): el is HTMLElement => el !== null
-    );
+    let rafId = 0;
 
-    if (elements.length === 0) return;
+    const updateActiveSection = () => {
+      rafId = 0;
+      const anchorY = Math.min(200, Math.max(120, Math.round(window.innerHeight * 0.25)));
+      let current = "";
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible.length > 0 && visible[0]?.target.id) {
-          setActiveSection(visible[0].target.id);
-        } else if (window.scrollY < 260) {
-          setActiveSection("");
+      for (const id of TRACKED_SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= anchorY) {
+          current = id;
         }
-      },
-      {
-        rootMargin: "-22% 0px -58% 0px",
-        threshold: [0.05, 0.2, 0.45],
       }
-    );
 
-    for (const el of elements) {
-      observer.observe(el);
-    }
+      const next = current === "home" || window.scrollY < 100 ? "" : current;
+      setActiveSection((prev) => (prev === next ? prev : next));
+    };
 
-    return () => observer.disconnect();
+    const scheduleUpdate = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateActiveSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    window.addEventListener("hashchange", scheduleUpdate);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("hashchange", scheduleUpdate);
+    };
   }, [activePath]);
 
   const isNavItemActive = (sectionId: string, href: string): boolean => {
