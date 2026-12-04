@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  /* Core Brand Surfaces & Text */
+  --bg-page: #ffffff;
+  --bg-soft-blue: #f4f7fc;
+  --bg-accent-tint: #eff6ff;
+  --bg-subtle-slate: #f8fafc;
+
+  --text-navy: #0f172a;
+  --text-body: #334155;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+
+  /* Brand Accents */
+  --brand-royal: #2563eb;
+  --brand-royal-hover: #1d4ed8;
+  --brand-royal-soft: #dbeafe;
+  --brand-sky-ring: #93c5fd;
+
+  /* Borders & Dividers */
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-blue-subtle: #dbeafe;
+
+  /* Elevation Shadows */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -12px rgba(15, 23, 42, 0.08);
+  --shadow-card-hover: 0 4px 10px rgba(15, 23, 42, 0.05),
+    0 16px 32px -12px rgba(37, 99, 235, 0.12);
+  --shadow-strip: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+}
+
+@theme inline {
+  --color-background: var(--bg-page);
+  --color-foreground: var(--text-navy);
+  --color-soft-blue: var(--bg-soft-blue);
+  --color-accent-tint: var(--bg-accent-tint);
+  --color-subtle-slate: var(--bg-subtle-slate);
+
+  --color-navy: var(--text-navy);
+  --color-body: var(--text-body);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+
+  --color-royal: var(--brand-royal);
+  --color-royal-hover: var(--brand-royal-hover);
+  --color-royal-soft: var(--brand-royal-soft);
+  --color-sky-ring: var(--brand-sky-ring);
+
+  --color-border: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  --color-border-blue: var(--border-blue-subtle);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-strip: var(--shadow-strip);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-navy);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+::selection {
+  background-color: var(--brand-royal-soft);
+  color: var(--text-navy);
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 52s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+
