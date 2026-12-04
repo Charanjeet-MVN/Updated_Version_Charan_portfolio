@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { SITE_IDENTITY } from "@/data/site";
+import { CustomCursor } from "@/components/shared/custom-cursor";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
       <body className="min-h-screen bg-background font-sans text-navy antialiased">
+        <CustomCursor />
         {children}
       </body>
     </html>

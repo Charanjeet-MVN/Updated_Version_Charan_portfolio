@@ -13,11 +13,11 @@ export interface FloatingNavDockProps {
 const SECTION_IDS = DOCK_NAV_ITEMS.map((item) => item.sectionId);
 
 /**
- * Mobile-only floating bottom navigation dock with horizontal scroll safety,
- * active section highlighting, and quick Resume PDF access.
+ * Floating bottom navigation dock with horizontal scroll safety,
+ * active section highlighting, and solid Royal Blue Resume PDF download button.
  */
 export function FloatingNavDock({ activePath = "/" }: FloatingNavDockProps) {
-  const [activeSection, setActiveSection] = React.useState<string>("");
+  const [activeSection, setActiveSection] = React.useState<string>("home");
 
   React.useEffect(() => {
     if (activePath !== "/") return;
@@ -37,7 +37,7 @@ export function FloatingNavDock({ activePath = "/" }: FloatingNavDockProps) {
         if (visible.length > 0 && visible[0]?.target.id) {
           setActiveSection(visible[0].target.id);
         } else if (window.scrollY < 260) {
-          setActiveSection("");
+          setActiveSection("home");
         }
       },
       {
@@ -54,10 +54,10 @@ export function FloatingNavDock({ activePath = "/" }: FloatingNavDockProps) {
   }, [activePath]);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-3.5 z-40 flex justify-center px-3 md:hidden">
+    <div className="pointer-events-none fixed inset-x-0 bottom-3.5 z-40 flex justify-center px-3">
       <nav
-        aria-label="Mobile dock navigation"
-        className="pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-border/90 bg-white/95 p-1.5 shadow-[0_12px_36px_-10px_rgba(15,23,42,0.16)] backdrop-blur-md"
+        aria-label="Floating quick navigation"
+        className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border/90 bg-white/95 p-1.5 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.22)] backdrop-blur-md"
       >
         {DOCK_NAV_ITEMS.map((item) => {
           const isActive =
@@ -95,7 +95,7 @@ export function FloatingNavDock({ activePath = "/" }: FloatingNavDockProps) {
               href={RESUME_CONFIG.href}
               download={RESUME_CONFIG.downloadFilename}
               aria-label={RESUME_CONFIG.downloadLabel}
-              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-sky-ring bg-white px-3 py-1.5 text-[12px] font-semibold text-royal transition-colors hover:bg-accent-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-royal px-4 py-1.5 text-[12px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(37,99,235,0.65)] transition-colors hover:bg-royal-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal"
             >
               <span>{RESUME_CONFIG.label}</span>
               <Download className="h-3 w-3" aria-hidden="true" />

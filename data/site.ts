@@ -24,11 +24,11 @@ export const SITE_IDENTITY = {
   firstName: "Charanjeet",
   lastName: "MVN",
   monogram: "CM",
-  positioning: "AI/ML Engineer · Software Engineer · Applied AI Enthusiast",
+  positioning: "AI/ML Engineer | Software Engineer | Intelligent Systems Builder",
   roles: [
     "AI/ML Engineer",
     "Software Engineer",
-    "Applied AI Enthusiast",
+    "Intelligent Systems Builder",
   ] as const,
 } as const;
 
@@ -50,7 +50,12 @@ export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
   },
 ] as const;
 
-export const DOCK_NAV_ITEMS: readonly NavItem[] = PRIMARY_NAV_ITEMS;
+export const DOCK_NAV_ITEMS: readonly NavItem[] = [
+  { label: "Home", href: "/#home", sectionId: "home", isAvailableInPhase: true },
+  { label: "About", href: "/#about", sectionId: "about", isAvailableInPhase: true },
+  { label: "Work", href: "/#projects", sectionId: "projects", isAvailableInPhase: true },
+  { label: "Contact", href: "/#contact", sectionId: "contact", isAvailableInPhase: true },
+] as const;
 
 export const RESUME_CONFIG = {
   label: "Resume",
@@ -71,47 +76,51 @@ export const HERO_CONTENT = {
     isAvailableInPhase: true,
   },
   portrait: {
-    src: "/images/Charan_portfolio_photo_updated.jpeg",
+    src: "/images/cherry-portfolio-new1-cutout.png",
     alt: "Charanjeet MVN — AI/ML & Software Engineer",
   },
 } as const;
 
 export const SIGNATURE_HERO_CONTENT = {
-  conceptLabel: "CM — The Engineer's Signature",
+  conceptLabel: "AI/ML Engineer · Software Engineer · Intelligent Systems Builder",
+  availabilityBadge: "Open to Internships",
+  academicLine: "B.Tech CSE (AI & ML), SRMIST",
+  currentExperienceLine:
+    "AI Intern — MentiScope, NIRMAAN Pre-Incubator, IIT Madras",
   leftName: "CHARANJEET",
   rightName: "MVN",
   rotatingDescriptors: [
     "AI/ML Engineer",
     "Software Engineer",
-    "Applied AI Enthusiast",
+    "Intelligent Systems Builder",
   ] as const,
   headlineLead: "Engineering Intelligence.",
   headlineAccent: "Building What Matters.",
   floatingLabels: {
-    upperLeft: "AI/ML Engineer",
-    upperRight: "Software Engineer · Applied AI",
-    lowerLeft: "B.Tech CSE (AI & ML) · SRMIST",
-    lowerRight: "Building Intelligent Systems",
+    roleBadge: "AI/ML Engineer · Software Engineer",
+    availabilityBadge: "Open to Internships",
+    academicBadge: "B.Tech CSE (AI & ML) · SRMIST",
   },
   statement:
-    "I'm a Computer Science undergraduate specializing in Artificial Intelligence and Machine Learning at SRMIST. I explore intelligent systems, build practical AI applications, and engineer software that turns technical ideas into working solutions.",
+    "I'm a Computer Science undergraduate specializing in Artificial Intelligence and Machine Learning. Currently contributing to AI product development at MentiScope, NIRMAAN Pre-Incubator, IIT Madras.",
   primaryCta: {
-    label: "Explore Projects",
+    label: "View Work",
     href: "#projects",
   },
   secondaryCta: {
-    label: "Contact Me",
+    label: "Contact",
     href: "#contact",
   },
 } as const;
 
 export const CREDIBILITY_MARQUEE_ITEMS = [
+  "9.14 CGPA",
+  "AI Intern · MentiScope · IIT Madras",
   "ACM-W SRM · Corporate Relations",
-  "PETER · Multi-Provider Voice AI",
-  "Applied Machine Learning",
-  "Technical Hackathons",
-  "SRMIST · B.Tech CSE (AI & ML)",
-  "MentiScope · NIRMAAN, IIT Madras",
+  "HackerRank",
+  "5-Star Python",
+  "AI & Machine Learning",
+  "SRMIST",
 ] as const;
 
 export const HERO_CAPABILITIES: readonly CapabilityItem[] = [

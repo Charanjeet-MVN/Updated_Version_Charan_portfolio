@@ -2,20 +2,26 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Download, ImageIcon, Mail } from "lucide-react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import { ArrowRight, Mail } from "lucide-react";
 import {
   HERO_CONTENT,
-  RESUME_CONFIG,
   SIGNATURE_HERO_CONTENT,
   SOCIAL_LINKS,
   type SocialLinkItem,
 } from "@/data/site";
 import { EASE_STANDARD } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { CMMonogram } from "@/components/shared/cm-monogram";
 import { Container } from "@/components/shared/container";
+import { Magnetic } from "@/components/shared/magnetic";
 import { ButtonLink } from "@/components/ui/button";
+import { RotatingTechStamp } from "./rotating-tech-stamp";
 
 function GitHubGlyph({ className }: { className?: string }) {
   return (
@@ -61,391 +67,475 @@ function SocialGlyph({ id }: { id: SocialLinkItem["id"] }) {
     case "linkedin":
       return <LinkedInGlyph />;
     case "email":
-      return <Mail className="h-[18px] w-[18px]" strokeWidth={1.85} aria-hidden="true" />;
+      return (
+        <Mail className="h-[18px] w-[18px]" strokeWidth={1.85} aria-hidden="true" />
+      );
   }
 }
 
-interface FloatingLabelProps {
+interface HeroBadgePillProps {
   text: string;
+  tone?: "blue" | "emerald";
   className?: string;
-  floatOffset?: number;
-  duration?: number;
   delay?: number;
 }
 
-function FloatingIdentityPill({
+function HeroBadgePill({
   text,
+  tone = "blue",
   className,
-  floatOffset = 5,
-  duration = 5.5,
   delay = 0,
-}: FloatingLabelProps) {
+}: HeroBadgePillProps) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
     <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-      animate={
-        prefersReducedMotion
-          ? { opacity: 1 }
-          : {
-              opacity: 1,
-              y: [0, -floatOffset, 0],
-            }
-      }
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={
         prefersReducedMotion
           ? undefined
-          : {
-              opacity: { duration: 0.45, delay, ease: EASE_STANDARD },
-              y: {
-                duration,
-                repeat: Infinity,
-                repeatType: "mirror",
-                ease: "easeInOut",
-                delay: delay + 0.3,
-              },
-            }
+          : { duration: 0.45, delay, ease: EASE_STANDARD }
       }
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border border-border/90 bg-white/95 px-3.5 py-1.5 text-[12px] font-medium text-navy shadow-[0_8px_22px_-10px_rgba(15,23,42,0.14)] backdrop-blur-xs",
+        "inline-flex items-center gap-2 rounded-full border border-border/90 bg-white/95 px-3.5 py-1.5 text-[12px] font-medium text-navy shadow-[0_8px_24px_-12px_rgba(15,23,42,0.16)] backdrop-blur-sm",
         className
       )}
     >
-      <span
-        aria-hidden="true"
-        className="h-1.5 w-1.5 shrink-0 rounded-full bg-royal"
-      />
+      {tone === "emerald" ? (
+        <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+          <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-70 motion-safe:animate-ping" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+        </span>
+      ) : (
+        <span
+          aria-hidden="true"
+          className="h-2 w-2 shrink-0 rounded-full bg-royal"
+        />
+      )}
       <span className="whitespace-nowrap">{text}</span>
     </motion.div>
   );
 }
 
 /**
- * SECTION 01 — Signature Hero
- * Editorial CHARANJEET / Portrait / MVN composition with rotating descriptor,
- * floating identity labels, headline, CTAs, and social links.
+ * Dimensional MVN Signature Wordmark:
+ * Solid electric-blue typography with controlled multi-step 3D extrusion,
+ * soft ambient shadow, and technical identity caption.
+ */
+function MvnSignatureMark({
+  text,
+  sizeClassName,
+  align = "right",
+}: {
+  text: string;
+  sizeClassName: string;
+  align?: "right" | "center";
+}) {
+  return (
+    <div
+      className={cn(
+        "relative inline-flex flex-col select-none",
+        align === "right" ? "items-end text-right" : "items-center text-center"
+      )}
+    >
+      {/* Solid Crisp Electric-Blue Wordmark with Controlled 3D Dimensional Extrusion */}
+      <span
+        className={cn(
+          "relative block font-black uppercase tracking-[-0.06em] leading-[0.8] text-royal [text-shadow:0_1px_0_#1D4ED8,0_2px_0_#1D4ED8,0_3px_0_#1E40AF,0_4px_0_#1E3A8A,0_14px_26px_rgba(37,99,235,0.22),0_26px_44px_rgba(15,23,42,0.1)]",
+          sizeClassName
+        )}
+      >
+        {text}
+      </span>
+
+      {/* Precision Accent Rule + Technical Identity Caption */}
+      <div
+        className={cn(
+          "mt-3.5 flex flex-col gap-1.5",
+          align === "right" ? "items-end" : "items-center"
+        )}
+      >
+        <div aria-hidden="true" className="flex items-center gap-2">
+          <span className="h-[2px] w-14 rounded-full bg-gradient-to-r from-royal/15 via-royal to-royal" />
+          <span className="h-1.5 w-1.5 rounded-full bg-royal" />
+        </div>
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.17em] text-navy/70 xl:text-[10.5px]">
+          CHARANJEET M.V.N. <span className="text-royal">/</span> INTELLIGENT
+          SYSTEMS ENGINEERING
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Final Editorial 3D Hero Stage:
+ * - Hierarchy: Foreground Portrait Cutout -> CHARANJEET. Background -> Prominent Layered MVN Signature -> Intro & CTAs
+ * - Restrained spring-driven pointer depth parallax across typography, MVN signature, and portrait
+ * - Clean atmospheric white/electric-blue lighting and fine technical grid background
  */
 export function SignatureHero() {
   const prefersReducedMotion = useReducedMotion();
-  const hasPortrait = Boolean(HERO_CONTENT.portrait.src);
-  const [roleIndex, setRoleIndex] = React.useState(0);
+  const stageRef = React.useRef<HTMLElement>(null);
 
-  React.useEffect(() => {
-    if (prefersReducedMotion) return;
-    const interval = window.setInterval(() => {
-      setRoleIndex(
-        (prev) => (prev + 1) % SIGNATURE_HERO_CONTENT.rotatingDescriptors.length
-      );
-    }, 3000);
-    return () => window.clearInterval(interval);
-  }, [prefersReducedMotion]);
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
 
-  const activeDescriptor =
-    SIGNATURE_HERO_CONTENT.rotatingDescriptors[roleIndex] ??
-    SIGNATURE_HERO_CONTENT.rotatingDescriptors[0];
+  const springConfig = { stiffness: 110, damping: 24, mass: 0.8 };
+  const smoothX = useSpring(pointerX, springConfig);
+  const smoothY = useSpring(pointerY, springConfig);
+
+  // Restrained layered depth separation across background, portrait, and MVN signature
+  const bgTextX = useTransform(smoothX, [-0.5, 0.5], [14, -14]);
+  const bgTextY = useTransform(smoothY, [-0.5, 0.5], [7, -7]);
+
+  const portraitX = useTransform(smoothX, [-0.5, 0.5], [-9, 9]);
+  const portraitY = useTransform(smoothY, [-0.5, 0.5], [-4, 4]);
+  const portraitRotateY = useTransform(smoothX, [-0.5, 0.5], [-3, 3]);
+  const portraitRotateX = useTransform(smoothY, [-0.5, 0.5], [2.2, -2.2]);
+
+  const mvnX = useTransform(smoothX, [-0.5, 0.5], [-13, 13]);
+  const mvnY = useTransform(smoothY, [-0.5, 0.5], [-7, 7]);
+  const mvnRotateY = useTransform(smoothX, [-0.5, 0.5], [-5, 5]);
+  const mvnRotateX = useTransform(smoothY, [-0.5, 0.5], [3.5, -3.5]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (prefersReducedMotion || e.pointerType !== "mouse" || !stageRef.current) {
+      return;
+    }
+    const rect = stageRef.current.getBoundingClientRect();
+    pointerX.set((e.clientX - rect.left) / rect.width - 0.5);
+    pointerY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handlePointerLeave = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
 
   return (
     <section
+      ref={stageRef}
       id="home"
-      aria-label="Charanjeet MVN Signature Hero"
-      className="relative flex min-h-[calc(100svh-72px)] scroll-mt-24 flex-col justify-center overflow-x-clip bg-[#FAFBFD] pt-6 pb-12 sm:pt-8 sm:pb-16"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      aria-label="Charanjeet MVN Hero"
+      className="relative scroll-mt-24 overflow-hidden bg-white pt-4 lg:pt-6"
     >
-      {/* Subtle Technical Grid Background */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#E2E8F0_1px,transparent_1px),linear-gradient(to_bottom,#E2E8F0_1px,transparent_1px)] bg-[size:48px_48px] opacity-[0.3] [mask-image:radial-gradient(ellipse_78%_70%_at_50%_45%,#000_35%,transparent_100%)]"
-      />
-
-      {/* Soft-Blue Ambient Aura Behind Centerpiece */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[38%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,_rgba(219,234,254,0.78)_0%,_rgba(239,246,255,0.42)_48%,_transparent_75%)] blur-2xl sm:h-[540px] sm:w-[540px]"
-      />
-
-      {/* Restrained CM Signature Watermark */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 opacity-[0.035] select-none"
+      <Container
+        size="wide"
+        className="relative z-10 flex flex-col justify-between lg:min-h-[max(580px,calc(100svh-126px))]"
       >
-        <CMMonogram
-          tone="brand"
-          className="h-[280px] w-[280px] sm:h-[360px] sm:w-[360px]"
-        />
-      </div>
+        {/* ================= DESKTOP (lg+) EDITORIAL 3D STAGE ================= */}
+        <div className="relative hidden lg:flex lg:flex-1 lg:flex-col lg:justify-between">
+          {/* Upper Row: Role Identity Badge (Left) + Rotating Exploration Stamp (Right) */}
+          <div className="relative z-30 flex items-start justify-between pt-2">
+            <HeroBadgePill
+              text={SIGNATURE_HERO_CONTENT.floatingLabels.roleBadge}
+              tone="blue"
+              delay={0.22}
+            />
 
-      <Container size="wide" className="relative z-10">
-        {/* Top Rotating Descriptor Pill */}
-        <div className="mb-4 flex justify-center sm:mb-6">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-border-blue bg-white/95 px-4 py-1.5 shadow-2xs">
-            <span className="h-2 w-2 rounded-full bg-royal" aria-hidden="true" />
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-secondary">
-              Role
-            </span>
-            <span aria-hidden="true" className="text-border-strong">
-              /
-            </span>
-            <div className="relative h-4 min-w-[165px] overflow-hidden text-left">
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={activeDescriptor}
-                  initial={
-                    prefersReducedMotion ? false : { opacity: 0, y: 6 }
-                  }
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={
-                    prefersReducedMotion ? undefined : { opacity: 0, y: -6 }
-                  }
-                  transition={{ duration: 0.25, ease: EASE_STANDARD }}
-                  className="block font-mono text-[11.5px] font-semibold text-royal leading-4"
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.24, ease: EASE_STANDARD }}
+              className="mr-4 xl:mr-10"
+            >
+              <RotatingTechStamp href={SIGNATURE_HERO_CONTENT.primaryCta.href} />
+            </motion.div>
+          </div>
+
+          {/* Layer 1: Oversized CHARANJEET. Background Name Typography */}
+          <motion.div
+            aria-hidden="true"
+            style={prefersReducedMotion ? undefined : { x: bgTextX, y: bgTextY }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0, ease: EASE_STANDARD }}
+            className="pointer-events-none absolute inset-x-0 top-[28%] z-10 flex -translate-y-1/2 select-none justify-center xl:top-[29%]"
+          >
+            <p className="w-full text-center text-[clamp(5.2rem,10.5vw,9.65rem)] font-black uppercase tracking-[-0.055em] leading-[0.82] text-navy drop-shadow-[0_12px_28px_rgba(15,23,42,0.06)]">
+              {SIGNATURE_HERO_CONTENT.leftName}
+              <span className="text-royal">.</span>
+            </p>
+          </motion.div>
+
+          {/* Accessible Document Heading */}
+          <h1 className="sr-only">
+            {SIGNATURE_HERO_CONTENT.leftName} {SIGNATURE_HERO_CONTENT.rightName} —{" "}
+            {SIGNATURE_HERO_CONTENT.headlineLead}{" "}
+            {SIGNATURE_HERO_CONTENT.headlineAccent}
+          </h1>
+
+          {/* Mid-Left Availability Pill (Clean clearance left of shoulder) */}
+          <div className="pointer-events-none absolute left-[10%] top-[43%] z-30 xl:left-[13%] xl:top-[44%]">
+            <HeroBadgePill
+              text={SIGNATURE_HERO_CONTENT.floatingLabels.availabilityBadge}
+              tone="emerald"
+              className="pointer-events-auto"
+              delay={0.28}
+            />
+          </div>
+
+          {/* Layer 2: Dominant Foreground Cutout Portrait Flush to Bottom Marquee */}
+          <div
+            style={prefersReducedMotion ? undefined : { perspective: 1100 }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center"
+          >
+            <motion.div
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : {
+                      x: portraitX,
+                      y: portraitY,
+                      rotateX: portraitRotateX,
+                      rotateY: portraitRotateY,
+                      transformStyle: "preserve-3d",
+                    }
+              }
+              initial={
+                prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.98 }
+              }
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.6, delay: 0.1, ease: EASE_STANDARD }}
+              className="relative translate-y-1 aspect-[1326/1600] w-[355px] xl:w-[435px] 2xl:w-[475px]"
+            >
+              {HERO_CONTENT.portrait.src && (
+                <Image
+                  src={HERO_CONTENT.portrait.src}
+                  alt={HERO_CONTENT.portrait.alt}
+                  fill
+                  priority
+                  sizes="(max-width: 1280px) 355px, (max-width: 1536px) 435px, 475px"
+                  className="object-contain object-bottom drop-shadow-[0_10px_18px_rgba(15,23,42,0.07)]"
+                />
+              )}
+            </motion.div>
+          </div>
+
+          {/* Bottom Band: Left Editorial Information Panel + Right Dominant MVN Signature */}
+          <div className="relative z-30 mt-auto flex items-end justify-between pb-8 xl:pb-10">
+            {/* Left Information Panel */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.28, ease: EASE_STANDARD }}
+              className="max-w-[275px] space-y-3 xl:max-w-[355px]"
+            >
+              {/* Academic Badge */}
+              <div className="inline-flex items-center gap-2 rounded-full border border-border-blue bg-accent-tint/90 px-3 py-1 text-[11.5px] font-semibold text-royal">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-royal"
+                />
+                <span>{SIGNATURE_HERO_CONTENT.floatingLabels.academicBadge}</span>
+              </div>
+
+              <div className="space-y-1.5">
+                <p className="text-[19px] font-bold tracking-[-0.025em] leading-[1.2] text-navy xl:text-[22px]">
+                  {SIGNATURE_HERO_CONTENT.headlineLead}{" "}
+                  <span className="text-royal">
+                    {SIGNATURE_HERO_CONTENT.headlineAccent}
+                  </span>
+                </p>
+                <p className="text-[13.5px] leading-[1.6] text-body xl:text-[14px]">
+                  {SIGNATURE_HERO_CONTENT.statement}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                <Magnetic>
+                  <ButtonLink
+                    href={SIGNATURE_HERO_CONTENT.primaryCta.href}
+                    variant="primary"
+                    size="sm"
+                    className="group h-10 px-5 text-[13.5px] shadow-[0_12px_26px_-10px_rgba(37,99,235,0.52)]"
+                  >
+                    <span>{SIGNATURE_HERO_CONTENT.primaryCta.label}</span>
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </ButtonLink>
+                </Magnetic>
+
+                <ButtonLink
+                  href={SIGNATURE_HERO_CONTENT.secondaryCta.href}
+                  variant="ghost"
+                  size="sm"
+                  className="h-10 border border-border bg-white/95 px-4 text-[13.5px] transition-all duration-150 hover:border-sky-ring hover:bg-accent-tint/40"
                 >
-                  {activeDescriptor}
-                </motion.span>
-              </AnimatePresence>
+                  <span>{SIGNATURE_HERO_CONTENT.secondaryCta.label}</span>
+                </ButtonLink>
+
+                <div
+                  aria-label="Social links"
+                  className="flex items-center gap-0.5 pl-0.5"
+                >
+                  {SOCIAL_LINKS.map((item) => {
+                    const isEmail = item.href.startsWith("mailto:");
+                    return (
+                      <a
+                        key={item.id}
+                        href={item.href}
+                        target={isEmail ? undefined : "_blank"}
+                        rel={isEmail ? undefined : "noopener noreferrer"}
+                        aria-label={item.ariaLabel}
+                        title={item.label}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-royal transition-all duration-150 ease-out hover:-translate-y-0.5 hover:scale-105 hover:bg-accent-tint hover:text-royal-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal"
+                      >
+                        <SocialGlyph id={item.id} />
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Right Dominant MVN Signature with Subtle 3D Perspective & Pointer Depth */}
+            <div
+              style={prefersReducedMotion ? undefined : { perspective: 950 }}
+              className="pointer-events-none pb-1 text-right"
+            >
+              <motion.div
+                style={
+                  prefersReducedMotion
+                    ? undefined
+                    : {
+                        x: mvnX,
+                        y: mvnY,
+                        rotateX: mvnRotateX,
+                        rotateY: mvnRotateY,
+                        transformStyle: "preserve-3d",
+                      }
+                }
+                initial={
+                  prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.96 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.6, delay: 0.2, ease: EASE_STANDARD }}
+              >
+                <MvnSignatureMark
+                  text={SIGNATURE_HERO_CONTENT.rightName}
+                  sizeClassName="text-[5.25rem] xl:text-[7.35rem] 2xl:text-[8.95rem]"
+                  align="right"
+                />
+              </motion.div>
             </div>
           </div>
         </div>
 
-        {/* Main Editorial Stage */}
-        <div className="relative mx-auto max-w-[1260px] md:py-10 lg:py-12">
-          {/* Desktop & Tablet Quadrant Floating Identity Labels */}
-          <div className="hidden md:block">
-            <FloatingIdentityPill
-              text={SIGNATURE_HERO_CONTENT.floatingLabels.upperLeft}
-              className="absolute left-2 top-0 z-30 lg:left-6 lg:top-2"
-              floatOffset={5}
-              duration={5.2}
-              delay={0.1}
+        {/* ================= TABLET & MOBILE (< lg) EDITORIAL STACK ================= */}
+        <div className="flex flex-col items-center gap-5 pb-8 pt-1 lg:hidden">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <HeroBadgePill
+              text={SIGNATURE_HERO_CONTENT.floatingLabels.roleBadge}
+              tone="blue"
             />
-            <FloatingIdentityPill
-              text={SIGNATURE_HERO_CONTENT.floatingLabels.upperRight}
-              className="absolute right-2 top-0 z-30 lg:right-6 lg:top-2"
-              floatOffset={4}
-              duration={6.0}
-              delay={0.2}
-            />
-            <FloatingIdentityPill
-              text={SIGNATURE_HERO_CONTENT.floatingLabels.lowerLeft}
-              className="absolute left-2 bottom-0 z-30 lg:left-6 lg:bottom-2"
-              floatOffset={4}
-              duration={5.8}
-              delay={0.25}
-            />
-            <FloatingIdentityPill
-              text={SIGNATURE_HERO_CONTENT.floatingLabels.lowerRight}
-              className="absolute right-2 bottom-0 z-30 lg:right-6 lg:bottom-2"
-              floatOffset={5}
-              duration={5.4}
-              delay={0.15}
+            <HeroBadgePill
+              text={SIGNATURE_HERO_CONTENT.floatingLabels.availabilityBadge}
+              tone="emerald"
             />
           </div>
 
-          {/* Three-Part Typography + Central Portrait Composition */}
-          <div className="grid grid-cols-1 items-center md:grid-cols-12">
-            {/* LEFT: Oversized CHARANJEET */}
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.45, ease: EASE_STANDARD }}
-              className="order-1 z-10 text-center md:col-span-5 md:-mr-3 md:text-right lg:-mr-4"
-            >
-              <div className="mb-3 hidden items-center gap-2 md:inline-flex">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-royal">
-                  Portfolio V2
-                </span>
-                <span className="h-[2px] w-8 rounded-full bg-royal" />
-              </div>
-
-              <h1 className="text-[44px] font-extrabold uppercase tracking-[-0.045em] text-navy leading-[0.88] select-none sm:text-[56px] md:text-[42px] lg:text-[58px] xl:text-[78px]">
+          <div className="relative flex w-full flex-col items-center">
+            <div className="flex flex-col items-center text-center">
+              <p className="text-[clamp(2.65rem,11vw,4.6rem)] font-black uppercase tracking-[-0.055em] leading-[0.84] text-navy">
                 {SIGNATURE_HERO_CONTENT.leftName}
                 <span className="text-royal">.</span>
-              </h1>
-            </motion.div>
-
-            {/* RIGHT (2nd on Mobile, 3rd on Tablet/Desktop): Oversized MVN */}
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.45, delay: 0.06, ease: EASE_STANDARD }}
-              className="order-2 z-10 mt-1.5 text-center md:order-3 md:col-span-3 md:mt-0 md:-ml-3 md:text-left lg:-ml-4"
-            >
-              <p
-                aria-label="MVN"
-                className="text-[48px] font-extrabold uppercase tracking-[-0.045em] text-royal leading-[0.86] sm:text-[60px] md:text-[54px] lg:text-[76px] xl:text-[102px]"
-              >
-                {SIGNATURE_HERO_CONTENT.rightName}
               </p>
-              <span className="mt-2 hidden items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-secondary md:inline-flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-royal" />
-                <span>CM Signature</span>
-              </span>
-            </motion.div>
-
-            {/* CENTRE (3rd on Mobile, 2nd on Tablet/Desktop): Portrait Centerpiece */}
-            <motion.div
-              initial={
-                prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 10 }
-              }
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.04, ease: EASE_STANDARD }}
-              className="order-3 z-20 mx-auto my-7 flex justify-center md:order-2 md:col-span-4 md:my-0"
-            >
-              <div className="relative aspect-[3/4] w-[245px] sm:w-[275px] md:w-[215px] lg:w-[275px] xl:w-[315px]">
-                {/* Abstract Blue Geometric Backdrop */}
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-3 -rotate-3 rounded-[30px] border border-border-blue/80 bg-gradient-to-br from-[#DBEAFE]/85 via-[#EFF6FF] to-[#F4F7FC]"
+              <div className="mt-2.5">
+                <MvnSignatureMark
+                  text={SIGNATURE_HERO_CONTENT.rightName}
+                  sizeClassName="text-[clamp(3.6rem,14vw,5.6rem)]"
+                  align="center"
                 />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 translate-x-2.5 translate-y-2.5 rounded-[26px] border border-sky-ring/70"
-                />
-
-                {/* Main Vertical Rounded-Rectangular Portrait Frame */}
-                <div className="relative z-10 h-full w-full overflow-hidden rounded-[24px] border-[4px] border-white bg-[#F4F7FC] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)]">
-                  {hasPortrait && HERO_CONTENT.portrait.src ? (
-                    <Image
-                      src={HERO_CONTENT.portrait.src}
-                      alt={HERO_CONTENT.portrait.alt}
-                      fill
-                      priority
-                      sizes="(max-width: 768px) 275px, (max-width: 1024px) 215px, 315px"
-                      className="object-cover object-[50%_14%] transition-transform duration-500 ease-out hover:scale-[1.02]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_top,_#FFFFFF_0%,_#EFF6FF_65%,_#DBEAFE_100%)] px-6 text-center">
-                      <div className="mb-3.5 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-border-blue bg-white text-royal shadow-2xs">
-                        <ImageIcon
-                          className="h-5 w-5"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <p className="text-sm font-bold tracking-tight text-navy">
-                        Portrait Photograph Slot
-                      </p>
-                      <p className="mt-1.5 text-xs leading-relaxed text-secondary">
-                        Place your portrait in{" "}
-                        <code className="rounded bg-white/90 px-1.5 py-0.5 font-mono text-[11px] text-royal">
-                          public/images/
-                        </code>{" "}
-                        and set{" "}
-                        <code className="font-mono text-[11px] text-navy">
-                          portrait.src
-                        </code>
-                        .
-                      </p>
-                    </div>
-                  )}
-                </div>
               </div>
-            </motion.div>
+            </div>
+
+            <div className="relative mt-2 aspect-[1326/1600] w-[265px] sm:w-[320px]">
+              {HERO_CONTENT.portrait.src && (
+                <Image
+                  src={HERO_CONTENT.portrait.src}
+                  alt={HERO_CONTENT.portrait.alt}
+                  fill
+                  priority
+                  sizes="(max-width: 640px) 265px, 320px"
+                  className="object-contain object-bottom drop-shadow-[0_10px_18px_rgba(15,23,42,0.07)]"
+                />
+              )}
+            </div>
           </div>
 
-          {/* Mobile Identity Labels Grid */}
-          <div className="mt-1 flex flex-wrap items-center justify-center gap-2 md:hidden">
-            <FloatingIdentityPill
-              text={SIGNATURE_HERO_CONTENT.floatingLabels.upperLeft}
-              floatOffset={0}
-            />
-            <FloatingIdentityPill
-              text={SIGNATURE_HERO_CONTENT.floatingLabels.upperRight}
-              floatOffset={0}
-            />
-            <FloatingIdentityPill
-              text={SIGNATURE_HERO_CONTENT.floatingLabels.lowerLeft}
-              floatOffset={0}
-            />
-            <FloatingIdentityPill
-              text={SIGNATURE_HERO_CONTENT.floatingLabels.lowerRight}
-              floatOffset={0}
-            />
+          <div className="w-full max-w-xl space-y-3 text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-border-blue bg-accent-tint/90 px-3 py-1 text-[11.5px] font-semibold text-royal">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-royal"
+              />
+              <span>{SIGNATURE_HERO_CONTENT.floatingLabels.academicBadge}</span>
+            </div>
+
+            <p className="text-xl font-bold tracking-[-0.02em] text-navy sm:text-2xl">
+              {SIGNATURE_HERO_CONTENT.headlineLead}{" "}
+              <span className="text-royal">
+                {SIGNATURE_HERO_CONTENT.headlineAccent}
+              </span>
+            </p>
+
+            <p className="text-[14.5px] leading-[1.65] text-body">
+              {SIGNATURE_HERO_CONTENT.statement}
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <Magnetic>
+                <ButtonLink
+                  href={SIGNATURE_HERO_CONTENT.primaryCta.href}
+                  variant="primary"
+                  size="sm"
+                  className="group h-10 px-5 text-sm shadow-[0_12px_24px_-10px_rgba(37,99,235,0.5)]"
+                >
+                  <span>{SIGNATURE_HERO_CONTENT.primaryCta.label}</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </ButtonLink>
+              </Magnetic>
+
+              <ButtonLink
+                href={SIGNATURE_HERO_CONTENT.secondaryCta.href}
+                variant="ghost"
+                size="sm"
+                className="h-10 border border-border bg-white px-4 text-sm hover:border-sky-ring"
+              >
+                <span>{SIGNATURE_HERO_CONTENT.secondaryCta.label}</span>
+              </ButtonLink>
+
+              <div aria-label="Social links" className="flex items-center gap-1">
+                {SOCIAL_LINKS.map((item) => {
+                  const isEmail = item.href.startsWith("mailto:");
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      target={isEmail ? undefined : "_blank"}
+                      rel={isEmail ? undefined : "noopener noreferrer"}
+                      aria-label={item.ariaLabel}
+                      title={item.label}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-royal transition-all duration-150 hover:-translate-y-0.5 hover:scale-105 hover:bg-accent-tint hover:text-royal-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal"
+                    >
+                      <SocialGlyph id={item.id} />
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* Headline + Supporting Introduction + CTAs + Social Links */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.42, delay: 0.14, ease: EASE_STANDARD }}
-          className="mx-auto mt-6 max-w-2xl space-y-4 text-center sm:mt-7"
-        >
-          <motion.div
-            aria-hidden="true"
-            initial={prefersReducedMotion ? false : { scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.55, delay: 0.18, ease: EASE_STANDARD }}
-            className="mx-auto h-[2px] w-16 origin-center rounded-full bg-royal"
-          />
-
-          <p className="text-xl font-bold tracking-[-0.02em] text-navy sm:text-2xl">
-            {SIGNATURE_HERO_CONTENT.headlineLead}{" "}
-            <span className="text-royal">
-              {SIGNATURE_HERO_CONTENT.headlineAccent}
-            </span>
-          </p>
-
-          <p className="text-[15px] leading-[1.7] text-body sm:text-[16px]">
-            {SIGNATURE_HERO_CONTENT.statement}
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <ButtonLink
-              href={SIGNATURE_HERO_CONTENT.primaryCta.href}
-              variant="primary"
-              size="md"
-              className="px-6"
-            >
-              <span>{SIGNATURE_HERO_CONTENT.primaryCta.label}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </ButtonLink>
-
-            {RESUME_CONFIG.href && (
-              <ButtonLink
-                href={RESUME_CONFIG.href}
-                download={RESUME_CONFIG.downloadFilename}
-                variant="secondary"
-                size="md"
-                className="px-5"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>{RESUME_CONFIG.downloadLabel}</span>
-              </ButtonLink>
-            )}
-
-            <ButtonLink
-              href={SIGNATURE_HERO_CONTENT.secondaryCta.href}
-              variant="ghost"
-              size="md"
-              className="border border-border bg-white/85 px-5 hover:border-sky-ring"
-            >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              <span>{SIGNATURE_HERO_CONTENT.secondaryCta.label}</span>
-            </ButtonLink>
-          </div>
-
-          <div
-            aria-label="Social links"
-            className="flex items-center justify-center gap-2 pt-1"
-          >
-            {SOCIAL_LINKS.map((item) => {
-              const isEmail = item.href.startsWith("mailto:");
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  target={isEmail ? undefined : "_blank"}
-                  rel={isEmail ? undefined : "noopener noreferrer"}
-                  aria-label={item.ariaLabel}
-                  title={item.label}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-royal transition-all duration-150 ease-out hover:-translate-y-0.5 hover:bg-accent-tint hover:text-royal-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal"
-                >
-                  <SocialGlyph id={item.id} />
-                </a>
-              );
-            })}
-          </div>
-        </motion.div>
       </Container>
     </section>
   );
